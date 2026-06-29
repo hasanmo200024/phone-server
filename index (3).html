@@ -1,0 +1,1485 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#1a56db">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="حساباتي">
+<title>حساباتي — المودة للبرمجيات</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --primary:#1a56db;--primary-dark:#1e429f;--primary-light:#dbeafe;
+  --success:#057a55;--success-bg:#d1fae5;
+  --danger:#c81e1e;--danger-bg:#fee2e2;
+  --warn:#9f580a;--warn-bg:#ffedd5;
+  --purple:#5b21b6;--purple-bg:#ede9fe;
+  --bg:#f1f5f9;--surface:#fff;--surface2:#f8fafc;--surface3:#f1f5f9;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--text2:#334155;--muted:#64748b;--placeholder:#94a3b8;
+  --radius:12px;--radius-sm:8px;--radius-lg:16px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --shadow-md:0 4px 6px rgba(0,0,0,.07),0 2px 4px rgba(0,0,0,.05);
+  --shadow-lg:0 10px 15px rgba(0,0,0,.1),0 4px 6px rgba(0,0,0,.05);
+}
+.dark{
+  --bg:#0f172a;--surface:#1e293b;--surface2:#1e293b;--surface3:#334155;
+  --border:#334155;--border2:#475569;
+  --text:#f8fafc;--text2:#e2e8f0;--muted:#94a3b8;--placeholder:#64748b;
+  --primary-light:#1e3a5f;--success-bg:#064e3b;--danger-bg:#7f1d1d;
+  --warn-bg:#431407;--purple-bg:#2e1065;
+  --shadow:0 1px 3px rgba(0,0,0,.3);--shadow-md:0 4px 6px rgba(0,0,0,.4);
+}
+
+html,body{height:100%;font-family:'Cairo',system-ui,sans-serif;font-size:14px;background:var(--bg);color:var(--text);transition:background .25s,color .25s;overflow:hidden}
+
+/* ─── App Shell ─────────────────────────────── */
+#app{
+  max-width:480px;margin:0 auto;height:100vh;
+  display:flex;flex-direction:column;
+  background:var(--surface);position:relative;
+  box-shadow:0 0 0 1px var(--border),var(--shadow-lg);
+  overflow:hidden;
+}
+
+/* ─── Screens ────────────────────────────────── */
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+.screen.active{display:flex}
+
+/* ─── Scrollable body ────────────────────────── */
+.scroll-body{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.scroll-body::-webkit-scrollbar{width:3px}
+.scroll-body::-webkit-scrollbar-track{background:transparent}
+.scroll-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ─── Status Bar (clock+date) ────────────────── */
+.status-bar{
+  background:var(--primary);color:#fff;
+  padding:.3rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:11px;font-weight:500;gap:.5rem;
+  position:relative;z-index:20;
+}
+.status-clock{font-size:14px;font-weight:700;letter-spacing:.05em;font-feature-settings:"tnum"}
+.status-date{font-size:10px;opacity:.85;text-align:center;flex:1}
+.status-brand{font-size:10px;opacity:.7;display:flex;align-items:center;gap:3px}
+.status-sync{display:flex;align-items:center;gap:4px;font-size:10px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+/* ─── Header ─────────────────────────────────── */
+.header{
+  padding:.75rem 1rem;display:flex;align-items:center;gap:.6rem;
+  border-bottom:1px solid var(--border);background:var(--surface);
+  position:sticky;top:0;z-index:10;
+}
+.header-title{flex:1;font-size:16px;font-weight:700;color:var(--text)}
+.header-sub{font-size:11px;color:var(--muted);font-weight:400;display:block;margin-top:1px}
+.btn-icon{
+  width:36px;height:36px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--border2);background:var(--surface2);
+  cursor:pointer;font-size:15px;transition:all .15s;flex-shrink:0;color:var(--text2)
+}
+.btn-icon:hover{background:var(--surface3);border-color:var(--border2)}
+.btn-icon.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-icon.primary:hover{background:var(--primary-dark)}
+.back-btn{
+  width:32px;height:32px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;cursor:pointer;font-size:20px;color:var(--muted);
+  border:none;background:none;transition:background .15s
+}
+.back-btn:hover{background:var(--surface3)}
+
+/* ─── Auth Screen ─────────────────────────────── */
+.auth-bg{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:2rem 1.5rem;gap:1.5rem;
+  background:linear-gradient(160deg,#eff6ff 0%,#f0fdf4 100%)
+}
+.dark .auth-bg{background:linear-gradient(160deg,#0f172a 0%,#1e293b 100%)}
+.auth-logo-wrap{text-align:center}
+.auth-logo{
+  width:72px;height:72px;background:var(--primary);border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;margin:0 auto 12px;
+  box-shadow:0 8px 20px rgba(26,86,219,.3)
+}
+.auth-app-name{font-size:22px;font-weight:800;color:var(--primary);margin-bottom:2px}
+.auth-brand-name{font-size:11px;color:var(--muted);font-weight:400}
+.auth-card{
+  background:var(--surface);border-radius:var(--radius-lg);
+  padding:1.5rem;width:100%;border:1px solid var(--border);
+  box-shadow:var(--shadow-md)
+}
+.auth-card-title{font-size:15px;font-weight:700;color:var(--text);margin-bottom:1rem}
+.field-wrap{display:flex;flex-direction:column;gap:5px;margin-bottom:.85rem}
+.field-label{font-size:12px;font-weight:600;color:var(--text2)}
+.inp{
+  width:100%;padding:.65rem .9rem;
+  border:1px solid var(--border2);border-radius:var(--radius-sm);
+  background:var(--surface2);color:var(--text);font-size:14px;
+  font-family:'Cairo',sans-serif;outline:none;transition:all .15s;
+}
+.inp:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,219,.12);background:var(--surface)}
+.inp::placeholder{color:var(--placeholder)}
+.phone-row{display:flex;gap:.5rem}
+.phone-cc{width:75px;flex-shrink:0;text-align:center}
+.btn{
+  padding:.7rem 1rem;border-radius:var(--radius-sm);
+  font-size:14px;font-weight:600;cursor:pointer;border:none;
+  transition:all .15s;width:100%;font-family:'Cairo',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:.4rem;
+}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 8px rgba(26,86,219,.3)}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,86,219,.4)}
+.btn-primary:active{transform:translateY(0)}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+.btn-secondary:hover{background:var(--surface3)}
+.btn-danger{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(200,30,30,.2)}
+.btn-sm{padding:.4rem .85rem;font-size:12px;width:auto;border-radius:var(--radius-sm)}
+.otp-grid{display:flex;gap:.4rem}
+.otp-inp{flex:1;text-align:center;font-size:20px;font-weight:700;padding:.7rem .25rem;letter-spacing:0}
+.auth-divider{display:flex;align-items:center;gap:.75rem;margin:.5rem 0;color:var(--muted);font-size:11px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-link{font-size:12px;color:var(--primary);text-align:center;cursor:pointer;padding:.35rem;border-radius:6px}
+.auth-link:hover{background:var(--primary-light)}
+
+/* ─── Bottom Nav ─────────────────────────────── */
+.bottom-nav{
+  display:flex;border-top:1px solid var(--border);
+  background:var(--surface);flex-shrink:0;
+  padding:.3rem 0 calc(.3rem + env(safe-area-inset-bottom,0px));
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  gap:2px;padding:.35rem .4rem;cursor:pointer;
+  color:var(--muted);transition:all .15s;border:none;
+  background:none;font-family:'Cairo',sans-serif;
+}
+.nav-item.active{color:var(--primary)}
+.nav-icon{font-size:19px;line-height:1;position:relative}
+.nav-badge{
+  position:absolute;top:-4px;right:-6px;
+  background:var(--danger);color:#fff;
+  font-size:9px;font-weight:700;
+  width:14px;height:14px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.nav-label{font-size:10px;font-weight:600}
+.nav-active-pill{
+  position:absolute;bottom:2px;width:4px;height:4px;
+  border-radius:50%;background:var(--primary);
+}
+
+/* ─── Dashboard ──────────────────────────────── */
+.dash-body{padding:1rem}
+.hero-card{
+  background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);
+  border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;
+  color:#fff;position:relative;overflow:hidden;
+}
+.hero-card::after{
+  content:'💰';position:absolute;top:-10px;left:-10px;
+  font-size:80px;opacity:.08;transform:rotate(-15deg)
+}
+.hero-label{font-size:11px;opacity:.8;margin-bottom:4px;font-weight:500}
+.hero-amount{font-size:30px;font-weight:800;letter-spacing:-.5px}
+.hero-sub{font-size:11px;opacity:.75;margin-top:4px}
+.hero-stats{display:flex;gap:.75rem;margin-top:.85rem}
+.hero-stat{
+  flex:1;background:rgba(255,255,255,.12);
+  border-radius:var(--radius-sm);padding:.6rem .75rem;
+  backdrop-filter:blur(4px)
+}
+.hero-stat-label{font-size:10px;opacity:.75;margin-bottom:2px}
+.hero-stat-val{font-size:14px;font-weight:700}
+
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.6rem}
+.section-title{font-size:13px;font-weight:700;color:var(--text)}
+
+.chip-row{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:4px;margin-bottom:.6rem;scrollbar-width:none}
+.chip-row::-webkit-scrollbar{display:none}
+.chip{
+  padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;
+  cursor:pointer;border:1.5px solid var(--border2);
+  background:var(--surface);color:var(--muted);transition:all .15s;
+  white-space:nowrap;flex-shrink:0
+}
+.chip.active{border-color:var(--primary);background:var(--primary-light);color:var(--primary)}
+.dark .chip.active{background:rgba(26,86,219,.2);color:#93c5fd}
+
+.search-wrap{margin-bottom:.75rem;position:relative}
+.search-wrap .search-icon{position:absolute;right:.75rem;top:50%;transform:translateY(-50%);color:var(--placeholder);pointer-events:none;font-size:14px}
+.search-inp{padding-right:2.2rem}
+
+.contact-list{display:flex;flex-direction:column;gap:.4rem}
+.contact-card{
+  display:flex;align-items:center;gap:.75rem;
+  padding:.75rem .85rem;background:var(--surface);
+  border-radius:var(--radius);cursor:pointer;
+  border:1px solid var(--border);transition:all .15s;
+  box-shadow:var(--shadow)
+}
+.contact-card:hover{border-color:var(--primary);transform:translateX(-2px);box-shadow:var(--shadow-md)}
+.avatar{
+  width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0;
+}
+.av-green{background:var(--success-bg);color:var(--success)}
+.av-red{background:var(--danger-bg);color:var(--danger)}
+.av-blue{background:var(--primary-light);color:var(--primary)}
+.contact-info{flex:1;min-width:0}
+.contact-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-meta{font-size:11px;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:.3rem}
+.type-badge{
+  font-size:9px;font-weight:700;padding:1px 5px;border-radius:4px;
+  text-transform:uppercase;letter-spacing:.02em
+}
+.tb-customer{background:var(--success-bg);color:var(--success)}
+.tb-supplier{background:var(--danger-bg);color:var(--danger)}
+.contact-amount-wrap{text-align:left;flex-shrink:0}
+.amount-pos{color:var(--success);font-weight:700;font-size:13px}
+.amount-neg{color:var(--danger);font-weight:700;font-size:13px}
+.amount-zero{color:var(--muted);font-weight:600;font-size:13px}
+.amount-hidden{color:var(--muted);font-size:16px;letter-spacing:3px}
+.amount-dir{font-size:10px;color:var(--muted);text-align:left;margin-top:1px}
+
+.empty-state{text-align:center;padding:3rem 1.5rem}
+.empty-icon{font-size:52px;margin-bottom:.75rem;opacity:.3;display:block}
+.empty-title{font-size:14px;font-weight:600;color:var(--text2);margin-bottom:4px}
+.empty-sub{font-size:12px;color:var(--muted)}
+
+.fab{
+  position:absolute;bottom:calc(4.5rem + env(safe-area-inset-bottom,0px));
+  left:1rem;width:52px;height:52px;border-radius:50%;
+  background:var(--primary);color:#fff;font-size:22px;border:none;
+  cursor:pointer;box-shadow:0 4px 14px rgba(26,86,219,.45);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;z-index:5
+}
+.fab:hover{transform:scale(1.08) rotate(90deg);box-shadow:0 6px 18px rgba(26,86,219,.5)}
+
+/* ─── Detail Screen ──────────────────────────── */
+.balance-hero{
+  background:linear-gradient(135deg,var(--primary) 0%,#1e429f 100%);
+  padding:1.25rem 1rem;color:#fff;text-align:center;
+}
+.bh-name{font-size:12px;opacity:.8;margin-bottom:.25rem}
+.bh-amount{font-size:36px;font-weight:800;letter-spacing:-.5px}
+.bh-type{font-size:11px;margin-top:.25rem;opacity:.85}
+.detail-actions{
+  display:flex;gap:.5rem;padding:.75rem 1rem;
+  border-bottom:1px solid var(--border);background:var(--surface)
+}
+.tx-list{padding:.75rem 1rem;display:flex;flex-direction:column;gap:.3rem}
+.tx-date-group{font-size:10px;color:var(--muted);font-weight:600;padding:.5rem .25rem 2px;letter-spacing:.03em}
+.tx-item{
+  display:flex;align-items:center;gap:.65rem;
+  padding:.6rem .5rem;border-radius:var(--radius-sm);
+  cursor:pointer;transition:background .15s;
+}
+.tx-item:hover{background:var(--surface2)}
+.tx-icon{width:34px;height:34px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-icon-in{background:var(--success-bg)}
+.tx-icon-out{background:var(--danger-bg)}
+.tx-body{flex:1}
+.tx-note{font-size:12px;font-weight:600;color:var(--text)}
+.tx-time{font-size:10px;color:var(--muted);margin-top:1px}
+.tx-amount{font-size:12px;font-weight:700;text-align:left}
+
+/* ─── Add Contact Tab ─────────────────────────── */
+.form-body{padding:1rem;display:flex;flex-direction:column;gap:0}
+.type-selector{display:flex;gap:.5rem;margin-bottom:.85rem}
+.type-opt{
+  flex:1;padding:.65rem;border-radius:var(--radius-sm);
+  text-align:center;font-size:12px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border2);background:var(--surface2);
+  color:var(--muted);transition:all .15s;
+}
+.type-opt.sel-customer{border-color:var(--success);background:var(--success-bg);color:var(--success)}
+.type-opt.sel-supplier{border-color:var(--danger);background:var(--danger-bg);color:var(--danger)}
+textarea.inp{resize:none;height:70px;line-height:1.6}
+
+/* ─── Reports Tab ─────────────────────────────── */
+.reports-body{padding:1rem}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1rem}
+.stat-card{
+  background:var(--surface2);border-radius:var(--radius);
+  padding:.85rem;border:1px solid var(--border)
+}
+.stat-card-label{font-size:10px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.stat-card-val{font-size:18px;font-weight:800;color:var(--text)}
+.stat-card-sub{font-size:10px;color:var(--muted);margin-top:2px}
+
+/* ─── Settings Tab ────────────────────────────── */
+.settings-body{padding:1rem}
+.profile-hero{
+  background:linear-gradient(135deg,var(--primary) 0%,#1e429f 100%);
+  border-radius:var(--radius-lg);padding:1.1rem;color:#fff;
+  display:flex;align-items:center;gap:.85rem;margin-bottom:1.25rem;
+}
+.profile-av{
+  width:50px;height:50px;border-radius:50%;
+  background:rgba(255,255,255,.2);display:flex;
+  align-items:center;justify-content:center;
+  font-size:18px;font-weight:800;flex-shrink:0;
+}
+.profile-name{font-size:15px;font-weight:700}
+.profile-phone{font-size:11px;opacity:.75;margin-top:2px}
+.profile-badge{
+  margin-right:auto;background:rgba(255,255,255,.15);
+  border-radius:20px;padding:3px 10px;font-size:10px;font-weight:600;
+  border:1px solid rgba(255,255,255,.2)
+}
+.s-section-label{
+  font-size:10px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.08em;
+  margin-bottom:.4rem;padding:0 .25rem;
+}
+.s-list{
+  background:var(--surface);border-radius:var(--radius);
+  border:1px solid var(--border);overflow:hidden;margin-bottom:1.1rem;
+  box-shadow:var(--shadow)
+}
+.s-row{
+  display:flex;align-items:center;gap:.7rem;
+  padding:.8rem 1rem;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s
+}
+.s-row:last-child{border-bottom:none}
+.s-row:hover{background:var(--surface2)}
+.s-icon{
+  width:32px;height:32px;border-radius:var(--radius-sm);
+  display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0
+}
+.si-blue{background:var(--primary-light);color:var(--primary)}
+.si-green{background:var(--success-bg);color:var(--success)}
+.si-orange{background:var(--warn-bg);color:var(--warn)}
+.si-purple{background:var(--purple-bg);color:var(--purple)}
+.si-red{background:var(--danger-bg);color:var(--danger)}
+.dark .si-blue{background:rgba(26,86,219,.2);color:#93c5fd}
+.dark .si-green{background:#064e3b;color:#6ee7b7}
+.dark .si-orange{background:#431407;color:#fdba74}
+.dark .si-purple{background:#2e1065;color:#c4b5fd}
+.dark .si-red{background:#7f1d1d;color:#fca5a5}
+.s-text{flex:1}
+.s-title{font-size:13px;font-weight:600;color:var(--text)}
+.s-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.s-arrow{color:var(--muted);font-size:14px;margin-right:auto}
+.toggle{
+  width:44px;height:24px;border-radius:12px;background:var(--border2);
+  cursor:pointer;border:none;position:relative;transition:background .2s;flex-shrink:0
+}
+.toggle.on{background:var(--primary)}
+.toggle::after{
+  content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;
+  border-radius:50%;background:#fff;transition:transform .2s;
+  box-shadow:0 1px 3px rgba(0,0,0,.3)
+}
+.toggle.on::after{transform:translateX(20px)}
+.dark .toggle{background:var(--border2)}
+
+.brand-footer{
+  text-align:center;padding:1.25rem .5rem 2rem;
+  font-size:11px;color:var(--muted);line-height:1.8
+}
+.brand-footer strong{color:var(--primary);font-weight:700}
+
+/* ─── Modal / Bottom Sheet ───────────────────── */
+.backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:100;display:none;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(2px)
+}
+.backdrop.open{display:flex;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{
+  background:var(--surface);border-radius:20px 20px 0 0;
+  padding:1.25rem;width:100%;max-width:480px;
+  max-height:92vh;overflow-y:auto;
+  animation:slideUp .25s cubic-bezier(.25,.46,.45,.94)
+}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:36px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 1rem}
+.sheet-title{font-size:16px;font-weight:700;color:var(--text);margin-bottom:1rem}
+.amount-display-wrap{
+  border:1.5px solid var(--border2);border-radius:var(--radius);
+  text-align:center;margin-bottom:1rem;background:var(--surface2);
+  padding:.5rem;transition:border-color .15s
+}
+.amount-display-wrap:focus-within{border-color:var(--primary)}
+.amount-currency{font-size:13px;color:var(--muted);font-weight:500;display:block;margin-bottom:2px}
+.amount-big-inp{
+  font-size:32px;font-weight:800;color:var(--text);
+  border:none;background:transparent;width:100%;
+  text-align:center;outline:none;font-family:'Cairo',sans-serif
+}
+.tx-type-row{display:flex;gap:.5rem;margin-bottom:1rem}
+.tx-type-btn{
+  flex:1;padding:.6rem;border-radius:var(--radius-sm);
+  text-align:center;font-size:12px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border2);background:var(--surface2);
+  color:var(--muted);transition:all .15s
+}
+.tx-type-btn.sel-in{border-color:var(--success);background:var(--success-bg);color:var(--success)}
+.tx-type-btn.sel-out{border-color:var(--danger);background:var(--danger-bg);color:var(--danger)}
+.sheet-actions{display:flex;gap:.5rem;margin-top:1rem}
+
+/* ─── Toast ──────────────────────────────────── */
+.toast{
+  position:fixed;bottom:calc(5rem + env(safe-area-inset-bottom,0px));
+  left:50%;transform:translateX(-50%) translateY(16px);
+  background:#0f172a;color:#fff;
+  padding:.55rem 1.25rem;border-radius:20px;
+  font-size:12px;font-weight:600;opacity:0;
+  transition:all .3s cubic-bezier(.25,.46,.45,.94);
+  z-index:200;white-space:nowrap;pointer-events:none;
+  box-shadow:0 4px 12px rgba(0,0,0,.3);font-family:'Cairo',sans-serif
+}
+.dark .toast{background:#f8fafc;color:#0f172a}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── Loading Spinner ────────────────────────── */
+.spinner{
+  width:20px;height:20px;border:2px solid rgba(255,255,255,.3);
+  border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;display:inline-block
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ─── Offline Banner ─────────────────────────── */
+.offline-bar{
+  background:var(--warn-bg);color:var(--warn);
+  padding:4px 1rem;font-size:11px;font-weight:600;
+  text-align:center;border-bottom:1px solid rgba(159,88,10,.2);display:none
+}
+.offline-bar.show{display:block}
+
+/* ─── PWA Install prompt ─────────────────────── */
+.install-bar{
+  background:var(--primary-light);color:var(--primary);
+  padding:.6rem 1rem;font-size:12px;font-weight:600;
+  display:flex;align-items:center;gap:.5rem;
+  border-bottom:1px solid rgba(26,86,219,.15);cursor:pointer;
+}
+.install-bar.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Offline Bar -->
+  <div class="offline-bar" id="offline-bar">⚠ لا يوجد اتصال بالإنترنت — التغييرات محفوظة محلياً</div>
+
+  <!-- ══════════════════════════════════════════
+       AUTH SCREEN
+  ════════════════════════════════════════════ -->
+  <div class="screen active" id="screen-auth">
+    <div class="auth-bg">
+      <!-- Logo -->
+      <div class="auth-logo-wrap">
+        <div class="auth-logo">📒</div>
+        <div class="auth-app-name">حساباتي</div>
+        <div class="auth-brand-name">المودة للبرمجيات</div>
+      </div>
+
+      <!-- Phone Step -->
+      <div class="auth-card" id="step-phone">
+        <div class="auth-card-title">🔐 تسجيل الدخول الآمن</div>
+        <div class="field-wrap">
+          <div class="field-label">رقم الهاتف</div>
+          <div class="phone-row">
+            <input class="inp phone-cc" id="ph-cc" value="+20" maxlength="4">
+            <input class="inp" style="flex:1" id="ph-num" type="tel" placeholder="01XXXXXXXXX" maxlength="11">
+          </div>
+        </div>
+        <button class="btn btn-primary" id="btn-send-otp" onclick="sendOTP()">إرسال رمز التحقق</button>
+        <div class="auth-divider">أو</div>
+        <button class="btn btn-secondary" onclick="demoLogin()">تجربة التطبيق مباشرةً</button>
+      </div>
+
+      <!-- OTP Step -->
+      <div class="auth-card" id="step-otp" style="display:none">
+        <div class="auth-card-title">✅ أدخل رمز التحقق</div>
+        <div class="field-wrap">
+          <div class="field-label">الرمز المرسل إلى <span id="otp-phone-label" style="color:var(--primary)"></span></div>
+          <div class="otp-grid">
+            <input class="inp otp-inp" id="o0" maxlength="1" oninput="otpNext(0)" type="number" min="0" max="9">
+            <input class="inp otp-inp" id="o1" maxlength="1" oninput="otpNext(1)" type="number" min="0" max="9">
+            <input class="inp otp-inp" id="o2" maxlength="1" oninput="otpNext(2)" type="number" min="0" max="9">
+            <input class="inp otp-inp" id="o3" maxlength="1" oninput="otpNext(3)" type="number" min="0" max="9">
+            <input class="inp otp-inp" id="o4" maxlength="1" oninput="otpNext(4)" type="number" min="0" max="9">
+            <input class="inp otp-inp" id="o5" maxlength="1" oninput="otpNext(5)" type="number" min="0" max="9">
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="verifyOTP()">تأكيد الدخول</button>
+        <div class="auth-link" onclick="backToPhone()" style="margin-top:.5rem">← تغيير رقم الهاتف</div>
+      </div>
+
+      <div style="font-size:10px;color:var(--muted);text-align:center">
+        🔒 بياناتك مشفرة وآمنة تماماً<br>لا نشارك بياناتك مع أي طرف ثالث
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       MAIN SCREEN
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-main">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div class="status-sync">
+        <span class="sync-dot" id="sync-indicator"></span>
+        <span id="sync-text">مزامن</span>
+      </div>
+      <div class="status-date" id="status-date">الأحد، ١ يناير ٢٠٢٥</div>
+      <div class="status-clock" id="status-clock">00:00:00</div>
+    </div>
+
+    <!-- Tab: Dashboard -->
+    <div id="tab-dash" style="display:flex;flex-direction:column;flex:1;overflow:hidden">
+      <div class="header">
+        <div>
+          <div class="header-title">حساباتي</div>
+          <span class="header-sub" id="greeting-sub">مرحباً 👋</span>
+        </div>
+        <button class="btn-icon" onclick="toggleBalanceVis()" title="إخفاء/إظهار" id="eye-btn">👁</button>
+        <button class="btn-icon" onclick="openSearch()" title="بحث">🔍</button>
+      </div>
+      <div class="scroll-body">
+        <div class="dash-body">
+          <!-- Hero Balance Card -->
+          <div class="hero-card" id="hero-card">
+            <div class="hero-label">📊 صافي رصيدك الكلي</div>
+            <div class="hero-amount" id="hero-balance">0 ج.م</div>
+            <div class="hero-sub" id="hero-sub">يتم الحساب...</div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="hero-stat-label">📥 عليهم لك</div>
+                <div class="hero-stat-val" id="stat-in">0 ج</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">📤 عليك لهم</div>
+                <div class="hero-stat-val" id="stat-out">0 ج</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-label">👥 جهات</div>
+                <div class="hero-stat-val" id="stat-count">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters -->
+          <div class="chip-row" id="filter-chips">
+            <div class="chip active" onclick="setFilter('all',this)">الكل</div>
+            <div class="chip" onclick="setFilter('customer',this)">👤 عملاء</div>
+            <div class="chip" onclick="setFilter('supplier',this)">🏪 موردون</div>
+            <div class="chip" onclick="setFilter('positive',this)">💚 ديون لي</div>
+            <div class="chip" onclick="setFilter('negative',this)">❤ ديون عليّ</div>
+            <div class="chip" onclick="setFilter('zero',this)">⚪ تسوية</div>
+          </div>
+
+          <!-- Search -->
+          <div class="search-wrap">
+            <span class="search-icon">🔍</span>
+            <input class="inp search-inp" id="search-inp" placeholder="بحث بالاسم أو الهاتف..." oninput="renderContacts()">
+          </div>
+
+          <!-- Section Header -->
+          <div class="section-header">
+            <div class="section-title" id="list-section-title">جميع جهات الاتصال</div>
+            <div style="font-size:11px;color:var(--muted)" id="list-count"></div>
+          </div>
+
+          <!-- Contact List -->
+          <div class="contact-list" id="contact-list"></div>
+        </div>
+      </div>
+      <!-- FAB -->
+      <button class="fab" onclick="switchTab('add')">＋</button>
+    </div>
+
+    <!-- Tab: Add Contact -->
+    <div id="tab-add" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="header">
+        <div class="header-title">إضافة جهة اتصال</div>
+      </div>
+      <div class="scroll-body">
+        <div class="form-body">
+          <div class="field-wrap">
+            <div class="field-label">نوع الجهة</div>
+            <div class="type-selector">
+              <div class="type-opt sel-customer" id="opt-customer" onclick="setCtType('customer')">👤 عميل<br><small style="font-weight:400;font-size:10px">يدفع لك</small></div>
+              <div class="type-opt" id="opt-supplier" onclick="setCtType('supplier')">🏪 مورد<br><small style="font-weight:400;font-size:10px">تدفع له</small></div>
+            </div>
+          </div>
+          <div class="field-wrap">
+            <div class="field-label">الاسم *</div>
+            <input class="inp" id="ct-name" placeholder="أدخل الاسم الكامل">
+          </div>
+          <div class="field-wrap">
+            <div class="field-label">رقم الهاتف</div>
+            <input class="inp" id="ct-phone" type="tel" placeholder="01XXXXXXXXX">
+          </div>
+          <div class="field-wrap">
+            <div class="field-label">العنوان / الشركة</div>
+            <input class="inp" id="ct-company" placeholder="اختياري">
+          </div>
+          <div class="field-wrap">
+            <div class="field-label">ملاحظة</div>
+            <textarea class="inp" id="ct-note" placeholder="ملاحظة اختيارية..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveContact()" style="margin-top:.5rem">💾 حفظ جهة الاتصال</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Reports -->
+    <div id="tab-reports" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="header">
+        <div class="header-title">التقارير</div>
+        <button class="btn-icon" onclick="exportCSV()">📤</button>
+      </div>
+      <div class="scroll-body">
+        <div class="reports-body">
+          <div class="stat-grid" id="report-stats">
+          </div>
+          <div class="section-header" style="margin-bottom:.6rem">
+            <div class="section-title">🏆 أكبر الديون</div>
+          </div>
+          <div class="contact-list" id="top-list"></div>
+          <div style="height:.75rem"></div>
+          <button class="btn btn-secondary" onclick="exportCSV()">📥 تصدير تقرير CSV</button>
+          <div style="height:.75rem"></div>
+          <button class="btn btn-secondary" onclick="printReport()">🖨 طباعة التقرير</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Settings -->
+    <div id="tab-settings" style="display:none;flex-direction:column;flex:1;overflow:hidden">
+      <div class="header"><div class="header-title">الإعدادات</div></div>
+      <div class="scroll-body">
+        <div class="settings-body">
+          <!-- Profile -->
+          <div class="profile-hero">
+            <div class="profile-av" id="profile-av">أح</div>
+            <div>
+              <div class="profile-name" id="profile-name">المستخدم</div>
+              <div class="profile-phone" id="profile-phone">+20 ···</div>
+            </div>
+            <div class="profile-badge">✅ مزامن</div>
+          </div>
+
+          <!-- Appearance -->
+          <div class="s-section-label">المظهر</div>
+          <div class="s-list">
+            <div class="s-row">
+              <div class="s-icon si-purple">🌙</div>
+              <div class="s-text">
+                <div class="s-title">الوضع الليلي</div>
+                <div class="s-sub" id="dark-sub">يتبع النظام</div>
+              </div>
+              <button class="toggle" id="toggle-dark" onclick="toggleDark()"></button>
+            </div>
+            <div class="s-row" onclick="toggleBalanceVis()">
+              <div class="s-icon si-blue">👁</div>
+              <div class="s-text">
+                <div class="s-title">إخفاء الأرصدة</div>
+                <div class="s-sub" id="balance-setting-sub">الأرصدة مرئية</div>
+              </div>
+              <button class="toggle" id="toggle-balance"></button>
+            </div>
+            <div class="s-row">
+              <div class="s-icon si-green">💱</div>
+              <div class="s-text">
+                <div class="s-title">العملة</div>
+                <div class="s-sub">جنيه مصري — ج.م</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+          </div>
+
+          <!-- Data & Sync -->
+          <div class="s-section-label">البيانات والمزامنة</div>
+          <div class="s-list">
+            <div class="s-row" onclick="backupNow()">
+              <div class="s-icon si-blue">☁</div>
+              <div class="s-text">
+                <div class="s-title">نسخ احتياطي الآن</div>
+                <div class="s-sub" id="backup-sub">آخر نسخة: منذ قليل</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+            <div class="s-row" onclick="changeBackupPath()">
+              <div class="s-icon si-green">📁</div>
+              <div class="s-text">
+                <div class="s-title">مسار النسخ الاحتياطي</div>
+                <div class="s-sub" id="backup-path">Google Drive / حساباتي</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+            <div class="s-row">
+              <div class="s-icon si-orange">🔄</div>
+              <div class="s-text">
+                <div class="s-title">مزامنة تلقائية</div>
+                <div class="s-sub">كل 5 دقائق</div>
+              </div>
+              <button class="toggle on" id="toggle-sync"></button>
+            </div>
+            <div class="s-row" onclick="exportCSV()">
+              <div class="s-icon si-green">📤</div>
+              <div class="s-text">
+                <div class="s-title">تصدير البيانات</div>
+                <div class="s-sub">تنزيل ملف CSV</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+          </div>
+
+          <!-- Security -->
+          <div class="s-section-label">الأمان</div>
+          <div class="s-list">
+            <div class="s-row">
+              <div class="s-icon si-purple">🔐</div>
+              <div class="s-text">
+                <div class="s-title">قفل التطبيق</div>
+                <div class="s-sub">بصمة أو رمز PIN</div>
+              </div>
+              <button class="toggle" id="toggle-lock"></button>
+            </div>
+            <div class="s-row">
+              <div class="s-icon si-blue">📱</div>
+              <div class="s-text">
+                <div class="s-title">الأجهزة المرتبطة</div>
+                <div class="s-sub" id="devices-sub">2 جهاز نشط</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+            <div class="s-row">
+              <div class="s-icon si-orange">🔔</div>
+              <div class="s-text">
+                <div class="s-title">الإشعارات</div>
+                <div class="s-sub">تذكير بالديون القديمة</div>
+              </div>
+              <button class="toggle on" id="toggle-notif"></button>
+            </div>
+          </div>
+
+          <!-- About -->
+          <div class="s-section-label">حول التطبيق</div>
+          <div class="s-list">
+            <div class="s-row">
+              <div class="s-icon si-blue">ℹ</div>
+              <div class="s-text">
+                <div class="s-title">الإصدار</div>
+                <div class="s-sub">v2.0.0 — يناير ٢٠٢٥</div>
+              </div>
+            </div>
+            <div class="s-row" onclick="logout()">
+              <div class="s-icon si-red">🚪</div>
+              <div class="s-text">
+                <div class="s-title">تسجيل الخروج</div>
+                <div class="s-sub">بياناتك محفوظة في السحابة</div>
+              </div>
+              <span class="s-arrow">›</span>
+            </div>
+          </div>
+
+          <!-- Brand Footer -->
+          <div class="brand-footer">
+            <div style="font-size:22px;margin-bottom:.3rem">📒</div>
+            <strong>حساباتي</strong><br>
+            تطوير وتصميم: <strong>المودة للبرمجيات</strong><br>
+            <span style="font-size:10px">جميع الحقوق محفوظة © 2025</span><br>
+            <span style="font-size:10px;color:var(--primary)">🔒 بياناتك مشفرة ومحمية</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-dash" onclick="switchTab('dash')">
+        <span class="nav-icon">🏠</span>
+        <span class="nav-label">الرئيسية</span>
+      </button>
+      <button class="nav-item" id="nav-add" onclick="switchTab('add')">
+        <span class="nav-icon">➕</span>
+        <span class="nav-label">إضافة</span>
+      </button>
+      <button class="nav-item" id="nav-reports" onclick="switchTab('reports')">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">تقارير</span>
+      </button>
+      <button class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+        <span class="nav-icon">⚙️</span>
+        <span class="nav-label">إعدادات</span>
+      </button>
+    </div>
+  </div><!-- /screen-main -->
+
+  <!-- ══════════════════════════════════════════
+       DETAIL SCREEN
+  ════════════════════════════════════════════ -->
+  <div class="screen" id="screen-detail">
+    <div class="status-bar">
+      <div class="status-sync"><span class="sync-dot"></span><span>مزامن</span></div>
+      <div class="status-date" id="detail-status-date"></div>
+      <div class="status-clock" id="detail-status-clock"></div>
+    </div>
+    <div class="header">
+      <button class="back-btn" onclick="goBack()">‹</button>
+      <div style="flex:1">
+        <div class="header-title" id="detail-title">—</div>
+        <span class="header-sub" id="detail-phone-sub"></span>
+      </div>
+      <button class="btn-icon" onclick="deleteContact()" title="حذف" style="color:var(--danger);border-color:var(--danger-bg)">🗑</button>
+      <button class="btn-icon primary" onclick="openAddTx()">+ إضافة</button>
+    </div>
+    <div class="balance-hero">
+      <div class="bh-name" id="bh-name">—</div>
+      <div class="bh-amount" id="bh-amount">0 ج.م</div>
+      <div class="bh-type" id="bh-type"></div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn btn-primary btn-sm" onclick="openAddTx('in')" style="flex:1">📥 تسجيل استلام</button>
+      <button class="btn btn-secondary btn-sm" onclick="openAddTx('out')" style="flex:1">📤 تسجيل دفع</button>
+      <button class="btn btn-secondary btn-sm" onclick="callContact()" style="width:38px;padding:.4rem;font-size:16px">📞</button>
+    </div>
+    <div class="scroll-body">
+      <div class="tx-list" id="tx-list"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       ADD TX MODAL
+  ════════════════════════════════════════════ -->
+  <div class="backdrop" id="modal-tx">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">➕ تسجيل معاملة</div>
+      <div class="tx-type-row">
+        <div class="tx-type-btn sel-in" id="tx-btn-in" onclick="setTxType('in')">📥 استلام / عليه لك</div>
+        <div class="tx-type-btn" id="tx-btn-out" onclick="setTxType('out')">📤 دفع / عليك له</div>
+      </div>
+      <div class="amount-display-wrap">
+        <span class="amount-currency">ج.م — الجنيه المصري</span>
+        <input class="amount-big-inp" id="tx-amount" type="number" min="0" placeholder="0.00" step="0.01">
+      </div>
+      <div class="field-wrap" style="margin-bottom:.75rem">
+        <div class="field-label">البيان / الوصف</div>
+        <input class="inp" id="tx-note" placeholder="مثال: بضاعة، سلفة، تحصيل...">
+      </div>
+      <div class="field-wrap" style="margin-bottom:.75rem">
+        <div class="field-label">التاريخ</div>
+        <input class="inp" id="tx-date" type="date">
+      </div>
+      <div class="sheet-actions">
+        <button class="btn btn-secondary" onclick="closeModal()" style="flex:1">إلغاء</button>
+        <button class="btn btn-primary" onclick="saveTx()" style="flex:2">💾 حفظ ومزامنة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM DELETE MODAL -->
+  <div class="backdrop" id="modal-confirm">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">⚠ تأكيد الحذف</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.7">
+        هل أنت متأكد من حذف هذه الجهة وجميع معاملاتها؟<br>
+        <strong style="color:var(--danger)">لا يمكن التراجع عن هذا الإجراء.</strong>
+      </p>
+      <div class="sheet-actions">
+        <button class="btn btn-secondary" onclick="closeModal()" style="flex:1">إلغاء</button>
+        <button class="btn btn-danger" onclick="confirmDelete()" style="flex:1">حذف نهائياً 🗑</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════════════════════
+// STATE & STORAGE
+// ══════════════════════════════════════════════════════
+const STORAGE_KEY = 'hesabati_v2_data';
+
+let state = {
+  loggedIn: false,
+  userPhone: '',
+  userName: '',
+  balanceHidden: false,
+  darkMode: false,
+  currentFilter: 'all',
+  currentContactId: null,
+  txType: 'in',
+  ctType: 'customer',
+  contacts: []
+};
+
+// Default demo data
+const DEMO_CONTACTS = [
+  {id:1,name:'محمد علي سالم',type:'customer',phone:'01001234567',company:'مؤسسة النور',note:'عميل منتظم',balance:2800,transactions:[
+    {id:101,type:'in',amount:3000,note:'بضاعة مارس',date:'2025-03-01'},
+    {id:102,type:'out',amount:200,note:'خصم كمية',date:'2025-03-10'}
+  ]},
+  {id:2,name:'سارة أحمد إبراهيم',type:'customer',phone:'01112223333',company:'',note:'',balance:1500,transactions:[
+    {id:201,type:'in',amount:1500,note:'قطع غيار',date:'2025-03-15'}
+  ]},
+  {id:3,name:'خالد مصطفى',type:'customer',phone:'01234567890',company:'',note:'',balance:950,transactions:[
+    {id:301,type:'in',amount:1200,note:'بضاعة أسبوعية',date:'2025-03-18'},
+    {id:302,type:'out',amount:250,note:'مرتجع',date:'2025-03-20'}
+  ]},
+  {id:4,name:'أميرة حسن',type:'customer',phone:'01098765432',company:'شركة البركة',note:'',balance:0,transactions:[
+    {id:401,type:'in',amount:500,note:'سلفة',date:'2025-02-20'},
+    {id:402,type:'out',amount:500,note:'تسوية كاملة',date:'2025-03-22'}
+  ]},
+  {id:5,name:'شركة النيل للتوريدات',type:'supplier',phone:'0225551234',company:'',note:'مورد رئيسي',balance:-1200,transactions:[
+    {id:501,type:'out',amount:1200,note:'فاتورة مارس',date:'2025-03-05'}
+  ]},
+  {id:6,name:'مستودع الأمل',type:'supplier',phone:'01055566677',company:'',note:'',balance:-650,transactions:[
+    {id:601,type:'out',amount:900,note:'خامات',date:'2025-03-08'},
+    {id:602,type:'in',amount:250,note:'مردود بضاعة',date:'2025-03-12'}
+  ]},
+  {id:7,name:'توريدات الدلتا',type:'supplier',phone:'01122233344',company:'',note:'',balance:-300,transactions:[
+    {id:701,type:'out',amount:300,note:'نقل وشحن',date:'2025-03-14'}
+  ]}
+];
+
+function saveToStorage(){
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}
+}
+function loadFromStorage(){
+  try{
+    const d=localStorage.getItem(STORAGE_KEY);
+    if(d){
+      const parsed=JSON.parse(d);
+      Object.assign(state,parsed);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+// ══════════════════════════════════════════════════════
+// CLOCK & DATE
+// ══════════════════════════════════════════════════════
+const AR_DAYS   = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+
+function toArabicNum(n){
+  return String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+}
+function pad2(n){return String(n).padStart(2,'0');}
+function updateClock(){
+  const now = new Date();
+  const hh=pad2(now.getHours()),mm=pad2(now.getMinutes()),ss=pad2(now.getSeconds());
+  const timeStr=`${hh}:${mm}:${ss}`;
+  const dateStr=`${AR_DAYS[now.getDay()]}، ${toArabicNum(now.getDate())} ${AR_MONTHS[now.getMonth()]} ${toArabicNum(now.getFullYear())}`;
+
+  const clocks=['status-clock','detail-status-clock'];
+  const dates=['status-date','detail-status-date'];
+  clocks.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=timeStr;});
+  dates.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=dateStr;});
+
+  // Greeting
+  const h=now.getHours();
+  let g='مرحباً 👋';
+  if(h>=5&&h<12)g='صباح الخير ☀';
+  else if(h>=12&&h<17)g='مساء الخير 🌤';
+  else if(h>=17&&h<21)g='مساء النور 🌅';
+  else g='ليلة طيبة 🌙';
+  const gs=document.getElementById('greeting-sub');
+  if(gs)gs.textContent=g;
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ══════════════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════════════
+let toastTimer=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  if(toastTimer)clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ══════════════════════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════════════════════
+function sendOTP(){
+  const ph=document.getElementById('ph-num').value.trim();
+  if(ph.length<10){toast('❌ أدخل رقم هاتف صحيح');return;}
+  const cc=document.getElementById('ph-cc').value.trim();
+  document.getElementById('otp-phone-label').textContent=cc+' '+ph;
+  document.getElementById('step-phone').style.display='none';
+  document.getElementById('step-otp').style.display='block';
+  document.getElementById('o0').focus();
+  toast('📱 تم إرسال الرمز (للتجربة: 1 2 3 4 5 6)');
+  state.userPhone=cc+' '+ph;
+}
+function otpNext(i){
+  const v=document.getElementById('o'+i).value;
+  if(v&&i<5){document.getElementById('o'+(i+1)).focus();}
+  if(i===5){
+    const code=[0,1,2,3,4,5].map(j=>document.getElementById('o'+j).value).join('');
+    if(code.length===6)verifyOTP();
+  }
+}
+function verifyOTP(){
+  const code=[0,1,2,3,4,5].map(j=>document.getElementById('o'+j).value).join('');
+  if(code.length===6){
+    state.userName='المستخدم';
+    doLogin();
+  } else {toast('❌ أدخل الرمز كاملاً');}
+}
+function demoLogin(){
+  state.userPhone='+20 101 234 5678';
+  state.userName='أحمد محمد';
+  doLogin();
+}
+function backToPhone(){
+  document.getElementById('step-otp').style.display='none';
+  document.getElementById('step-phone').style.display='block';
+}
+function doLogin(){
+  if(!loadFromStorage()||!state.contacts.length){
+    state.contacts=DEMO_CONTACTS.map(c=>JSON.parse(JSON.stringify(c)));
+  }
+  state.loggedIn=true;
+  saveToStorage();
+  document.getElementById('screen-auth').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+  applyDarkMode();
+  renderAll();
+  updateProfileCard();
+  toast('🎉 أهلاً وسهلاً! البيانات جاهزة');
+}
+function logout(){
+  state.loggedIn=false;
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-detail').classList.remove('active');
+  document.getElementById('screen-auth').classList.add('active');
+  document.getElementById('step-phone').style.display='block';
+  document.getElementById('step-otp').style.display='none';
+  [0,1,2,3,4,5].forEach(i=>document.getElementById('o'+i).value='');
+  toast('👋 تم تسجيل الخروج بأمان');
+}
+function updateProfileCard(){
+  const av=document.getElementById('profile-av');
+  const nm=document.getElementById('profile-name');
+  const ph=document.getElementById('profile-phone');
+  if(av)av.textContent=state.userName?state.userName.trim()[0]+'ح':'؟';
+  if(nm)nm.textContent=state.userName||'المستخدم';
+  if(ph)ph.textContent=state.userPhone||'';
+}
+
+// ══════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════
+const TABS=['dash','add','reports','settings'];
+function switchTab(t){
+  TABS.forEach(id=>{
+    const el=document.getElementById('tab-'+id);
+    if(el)el.style.display='none';
+    const nav=document.getElementById('nav-'+id);
+    if(nav)nav.classList.remove('active');
+  });
+  const el=document.getElementById('tab-'+t);
+  if(el){el.style.display='flex';el.style.flexDirection='column';}
+  const nav=document.getElementById('nav-'+t);
+  if(nav)nav.classList.add('active');
+  if(t==='dash'){renderAll();}
+  if(t==='reports'){renderReports();}
+}
+function goBack(){
+  document.getElementById('screen-detail').classList.remove('active');
+  document.getElementById('screen-main').classList.add('active');
+}
+function goToDetail(id){
+  state.currentContactId=id;
+  document.getElementById('screen-main').classList.remove('active');
+  document.getElementById('screen-detail').classList.add('active');
+  renderDetail();
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER — DASHBOARD
+// ══════════════════════════════════════════════════════
+function formatAmt(n,showSign=false){
+  const abs=Math.abs(n);
+  const str=abs.toLocaleString('ar-EG',{minimumFractionDigits:0,maximumFractionDigits:2});
+  if(showSign)return (n>=0?'+':'-')+str+' ج';
+  return str+' ج';
+}
+function getInitials(name){
+  return name.trim().split(' ').map(w=>w[0]).slice(0,2).join('');
+}
+
+function renderAll(){renderSummary();renderContacts();}
+
+function renderSummary(){
+  const hide=state.balanceHidden;
+  const totalIn=state.contacts.reduce((a,c)=>a+(c.balance>0?c.balance:0),0);
+  const totalOut=Math.abs(state.contacts.reduce((a,c)=>a+(c.balance<0?c.balance:0),0));
+  const net=totalIn-totalOut;
+
+  document.getElementById('hero-balance').textContent=hide?'••••••':formatAmt(net,true);
+  document.getElementById('hero-sub').textContent=net>=0?'✅ الرصيد لصالحك':'⚠ الرصيد عليك';
+  document.getElementById('stat-in').textContent=hide?'••••':formatAmt(totalIn);
+  document.getElementById('stat-out').textContent=hide?'••••':formatAmt(totalOut);
+  document.getElementById('stat-count').textContent=state.contacts.length;
+}
+
+function renderContacts(){
+  const q=document.getElementById('search-inp').value.trim().toLowerCase();
+  let list=state.contacts.filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q)&&!c.phone.includes(q))return false;
+    if(state.currentFilter==='customer')return c.type==='customer';
+    if(state.currentFilter==='supplier')return c.type==='supplier';
+    if(state.currentFilter==='positive')return c.balance>0;
+    if(state.currentFilter==='negative')return c.balance<0;
+    if(state.currentFilter==='zero')return c.balance===0;
+    return true;
+  });
+  list=list.sort((a,b)=>Math.abs(b.balance)-Math.abs(a.balance));
+  const el=document.getElementById('contact-list');
+  const count=document.getElementById('list-count');
+  if(count)count.textContent=list.length+' جهة';
+  if(!list.length){
+    el.innerHTML=`<div class="empty-state"><span class="empty-icon">🔍</span><div class="empty-title">لا توجد نتائج</div><div class="empty-sub">جرب بحثاً مختلفاً أو أضف جهة جديدة</div></div>`;
+    return;
+  }
+  el.innerHTML=list.map(c=>{
+    const hide=state.balanceHidden;
+    const avClass=c.type==='supplier'?'av-red':(c.balance>0?'av-green':(c.balance<0?'av-red':'av-blue'));
+    const amtClass=c.balance>0?'amount-pos':(c.balance<0?'amount-neg':'amount-zero');
+    const dirLabel=c.balance>0?'↑ عليه لك':(c.balance<0?'↓ عليك له':'⚖ تسوية');
+    const amtHtml=hide
+      ?`<div class="amount-hidden">•••</div>`
+      :`<div class="${amtClass}">${formatAmt(c.balance,true)}</div>`;
+    const txCount=c.transactions?c.transactions.length:0;
+    const typeLabel=c.type==='customer'?'عميل':'مورد';
+    const tbClass=c.type==='customer'?'tb-customer':'tb-supplier';
+    return `<div class="contact-card" onclick="goToDetail(${c.id})">
+      <div class="avatar ${avClass}">${getInitials(c.name)}</div>
+      <div class="contact-info">
+        <div class="contact-name">${c.name}</div>
+        <div class="contact-meta">
+          <span class="type-badge ${tbClass}">${typeLabel}</span>
+          ${c.company?'• '+c.company:''}
+          • ${txCount} معاملة
+        </div>
+      </div>
+      <div class="contact-amount-wrap">
+        ${amtHtml}
+        <div class="amount-dir">${hide?'':dirLabel}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setFilter(f,el){
+  state.currentFilter=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  const titles={all:'جميع جهات الاتصال',customer:'العملاء',supplier:'الموردون',positive:'ديون لي',negative:'ديون عليّ',zero:'حسابات مسواة'};
+  const t=document.getElementById('list-section-title');
+  if(t)t.textContent=titles[f]||'جهات الاتصال';
+  renderContacts();
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER — DETAIL
+// ══════════════════════════════════════════════════════
+function renderDetail(){
+  const c=state.contacts.find(x=>x.id===state.currentContactId);
+  if(!c)return;
+  document.getElementById('detail-title').textContent=c.name;
+  const phoneSub=document.getElementById('detail-phone-sub');
+  if(phoneSub)phoneSub.textContent=c.phone||c.company||c.note||'';
+  document.getElementById('bh-name').textContent=c.type==='customer'?'عميل':'مورد';
+  const hide=state.balanceHidden;
+  document.getElementById('bh-amount').textContent=hide?'••••••':formatAmt(c.balance,true);
+  const btype=document.getElementById('bh-type');
+  if(c.balance>0)btype.textContent='✅ مبلغ عليه لك';
+  else if(c.balance<0)btype.textContent='⚠ مبلغ عليك له';
+  else btype.textContent='⚖ تسوية — لا يوجد رصيد';
+
+  const sorted=[...(c.transactions||[])].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const el=document.getElementById('tx-list');
+  if(!sorted.length){
+    el.innerHTML=`<div class="empty-state"><span class="empty-icon">📋</span><div class="empty-title">لا توجد معاملات بعد</div><div class="empty-sub">اضغط "+ إضافة" لتسجيل أول معاملة</div></div>`;
+    return;
+  }
+  let lastDate='';
+  el.innerHTML=sorted.map(tx=>{
+    let dateHeader='';
+    if(tx.date!==lastDate){
+      lastDate=tx.date;
+      const d=new Date(tx.date);
+      dateHeader=`<div class="tx-date-group">📅 ${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MONTHS[d.getMonth()]} ${d.getFullYear()}</div>`;
+    }
+    const iconCls=tx.type==='in'?'tx-icon-in':'tx-icon-out';
+    const icon=tx.type==='in'?'📥':'📤';
+    const amtCls=tx.type==='in'?'amount-pos':'amount-neg';
+    const sign=tx.type==='in'?'+':'-';
+    return `${dateHeader}<div class="tx-item">
+      <div class="tx-icon ${iconCls}">${icon}</div>
+      <div class="tx-body">
+        <div class="tx-note">${tx.note||'معاملة'}</div>
+        <div class="tx-time">${tx.date}</div>
+      </div>
+      <div class="tx-amount ${amtCls}">${sign}${formatAmt(tx.amount)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// RENDER — REPORTS
+// ══════════════════════════════════════════════════════
+function renderReports(){
+  const totalIn=state.contacts.reduce((a,c)=>a+(c.balance>0?c.balance:0),0);
+  const totalOut=Math.abs(state.contacts.reduce((a,c)=>a+(c.balance<0?c.balance:0),0));
+  const net=totalIn-totalOut;
+  const customers=state.contacts.filter(c=>c.type==='customer').length;
+  const suppliers=state.contacts.filter(c=>c.type==='supplier').length;
+  const totalTx=state.contacts.reduce((a,c)=>a+(c.transactions?c.transactions.length:0),0);
+
+  document.getElementById('report-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-card-label">📥 إجمالي ما عليهم</div><div class="stat-card-val" style="color:var(--success)">${formatAmt(totalIn,true)}</div><div class="stat-card-sub">${customers} عميل</div></div>
+    <div class="stat-card"><div class="stat-card-label">📤 إجمالي ما عليك</div><div class="stat-card-val" style="color:var(--danger)">${formatAmt(totalOut,true)}</div><div class="stat-card-sub">${suppliers} مورد</div></div>
+    <div class="stat-card"><div class="stat-card-label">📊 صافي الرصيد</div><div class="stat-card-val" style="color:var(--primary)">${formatAmt(net,true)}</div><div class="stat-card-sub">${net>=0?'لصالحك':'عليك'}</div></div>
+    <div class="stat-card"><div class="stat-card-label">🔢 إجمالي المعاملات</div><div class="stat-card-val">${totalTx}</div><div class="stat-card-sub">${state.contacts.length} جهة اتصال</div></div>
+  `;
+  const top=[...state.contacts].sort((a,b)=>Math.abs(b.balance)-Math.abs(a.balance)).slice(0,5);
+  document.getElementById('top-list').innerHTML=top.map(c=>{
+    const avC=c.type==='supplier'?'av-red':(c.balance>0?'av-green':'av-blue');
+    const amtC=c.balance>0?'amount-pos':(c.balance<0?'amount-neg':'amount-zero');
+    return `<div class="contact-card" onclick="goToDetail(${c.id})">
+      <div class="avatar ${avC}">${getInitials(c.name)}</div>
+      <div class="contact-info"><div class="contact-name">${c.name}</div><div class="contact-meta">${c.type==='customer'?'عميل':'مورد'}</div></div>
+      <div class="contact-amount-wrap"><div class="${amtC}">${formatAmt(c.balance,true)}</div></div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════
+// ACTIONS — CONTACTS
+// ══════════════════════════════════════════════════════
+let _ctType='customer';
+function setCtType(t){
+  _ctType=t;
+  document.getElementById('opt-customer').className='type-opt'+(t==='customer'?' sel-customer':'');
+  document.getElementById('opt-supplier').className='type-opt'+(t==='supplier'?' sel-supplier':'');
+}
+function saveContact(){
+  const name=document.getElementById('ct-name').value.trim();
+  if(!name){toast('❌ أدخل الاسم');return;}
+  const phone=document.getElementById('ct-phone').value.trim();
+  const company=document.getElementById('ct-company').value.trim();
+  const note=document.getElementById('ct-note').value.trim();
+  const id=Date.now();
+  state.contacts.push({id,name,type:_ctType,phone,company,note,balance:0,transactions:[]});
+  document.getElementById('ct-name').value='';
+  document.getElementById('ct-phone').value='';
+  document.getElementById('ct-company').value='';
+  document.getElementById('ct-note').value='';
+  saveToStorage();
+  toast('✅ تم حفظ '+name);
+  switchTab('dash');
+}
+
+// ══════════════════════════════════════════════════════
+// ACTIONS — TRANSACTIONS
+// ══════════════════════════════════════════════════════
+let _txType='in';
+function openAddTx(t){
+  _txType=t||'in';
+  setTxType(_txType);
+  document.getElementById('tx-amount').value='';
+  document.getElementById('tx-note').value='';
+  document.getElementById('tx-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('modal-tx').classList.add('open');
+  setTimeout(()=>document.getElementById('tx-amount').focus(),300);
+}
+function setTxType(t){
+  _txType=t;
+  document.getElementById('tx-btn-in').className='tx-type-btn'+(t==='in'?' sel-in':'');
+  document.getElementById('tx-btn-out').className='tx-type-btn'+(t==='out'?' sel-out':'');
+}
+function saveTx(){
+  const amt=parseFloat(document.getElementById('tx-amount').value);
+  if(!amt||amt<=0){toast('❌ أدخل مبلغاً أكبر من صفر');return;}
+  const note=document.getElementById('tx-note').value.trim()||'معاملة';
+  const date=document.getElementById('tx-date').value||new Date().toISOString().slice(0,10);
+  const c=state.contacts.find(x=>x.id===state.currentContactId);
+  if(!c)return;
+  if(!c.transactions)c.transactions=[];
+  c.transactions.push({id:Date.now(),type:_txType,amount:amt,note,date});
+  c.balance=_txType==='in'?c.balance+amt:c.balance-amt;
+  closeModal();
+  saveToStorage();
+  renderDetail();
+  renderSummary();
+  toast('✅ تم الحفظ والمزامنة');
+  simulateSync();
+}
+
+// ══════════════════════════════════════════════════════
+// ACTIONS — DELETE
+// ══════════════════════════════════════════════════════
+function deleteContact(){
+  document.getElementById('modal-confirm').classList.add('open');
+}
+function confirmDelete(){
+  state.contacts=state.contacts.filter(c=>c.id!==state.currentContactId);
+  saveToStorage();
+  closeModal();
+  goBack();
+  renderAll();
+  toast('🗑 تم حذف جهة الاتصال');
+}
+
+// ══════════════════════════════════════════════════════
+// MODAL
+// ══════════════════════════════════════════════════════
+function closeModal(){
+  document.querySelectorAll('.backdrop').forEach(b=>b.classList.remove('open'));
+}
+document.querySelectorAll('.backdrop').forEach(b=>{
+  b.addEventListener('click',e=>{if(e.target===b)closeModal();});
+});
+
+// ══════════════════════════════════════════════════════
+// SETTINGS ACTIONS
+// ══════════════════════════════════════════════════════
+function toggleDark(){
+  state.darkMode=!state.darkMode;
+  applyDarkMode();
+  saveToStorage();
+  toast(state.darkMode?'🌙 الوضع الليلي مفعّل':'☀ الوضع النهاري');
+}
+function applyDarkMode(){
+  document.body.classList.toggle('dark',state.darkMode);
+  const t=document.getElementById('toggle-dark');
+  if(t)t.classList.toggle('on',state.darkMode);
+  const sub=document.getElementById('dark-sub');
+  if(sub)sub.textContent=state.darkMode?'الوضع الليلي مفعّل':'الوضع النهاري مفعّل';
+}
+
+function toggleBalanceVis(){
+  state.balanceHidden=!state.balanceHidden;
+  const tb=document.getElementById('toggle-balance');
+  if(tb)tb.classList.toggle('on',state.balanceHidden);
+  const sub=document.getElementById('balance-setting-sub');
+  if(sub)sub.textContent=state.balanceHidden?'الأرصدة مخفية':'الأرصدة مرئية';
+  const eye=document.getElementById('eye-btn');
+  if(eye)eye.textContent=state.balanceHidden?'🙈':'👁';
+  renderAll();
+  if(state.currentContactId)renderDetail();
+  saveToStorage();
+  toast(state.balanceHidden?'🔒 تم إخفاء الأرصدة':'👁 تم إظهار الأرصدة');
+}
+function openSearch(){document.getElementById('search-inp').focus();}
+
+function callContact(){
+  const c=state.contacts.find(x=>x.id===state.currentContactId);
+  if(c&&c.phone){
+    toast('📞 جاري الاتصال بـ '+c.phone);
+    setTimeout(()=>{window.location.href='tel:'+c.phone;},500);
+  } else toast('لا يوجد رقم هاتف لهذه الجهة');
+}
+
+function backupNow(){
+  const sub=document.getElementById('backup-sub');
+  if(sub)sub.textContent='⏳ جاري الرفع...';
+  setTimeout(()=>{
+    const now=new Date();
+    if(sub)sub.textContent=`✅ تم: ${pad2(now.getHours())}:${pad2(now.getMinutes())}`;
+    toast('☁ تم رفع النسخة الاحتياطية بنجاح');
+  },1500);
+}
+
+const PATHS=['Google Drive / حساباتي','Google Drive / نسخ احتياطية','Google Drive / مستنداتي','Google Drive / تطبيقاتي'];
+let _pathIdx=0;
+function changeBackupPath(){
+  _pathIdx=(_pathIdx+1)%PATHS.length;
+  const el=document.getElementById('backup-path');
+  if(el)el.textContent=PATHS[_pathIdx];
+  toast('📁 مسار النسخ: '+PATHS[_pathIdx]);
+}
+
+function simulateSync(){
+  const dot=document.getElementById('sync-indicator');
+  const txt=document.getElementById('sync-text');
+  if(dot)dot.style.background='#f59e0b';
+  if(txt)txt.textContent='مزامنة...';
+  setTimeout(()=>{
+    if(dot)dot.style.background='#4ade80';
+    if(txt)txt.textContent='مزامن';
+  },1200);
+}
+setInterval(simulateSync,300000); // every 5 min
+
+function exportCSV(){
+  const rows=[['الاسم','النوع','الهاتف','الشركة','الرصيد','عدد المعاملات']];
+  state.contacts.forEach(c=>rows.push([c.name,c.type==='customer'?'عميل':'مورد',c.phone||'',c.company||'',c.balance,c.transactions?c.transactions.length:0]));
+  const csv=rows.map(r=>r.map(v=>`"${v}"`).join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='hesabati-report.csv';a.click();
+  URL.revokeObjectURL(url);
+  toast('📥 تم تنزيل التقرير');
+}
+function printReport(){window.print();}
+
+// ══════════════════════════════════════════════════════
+// OFFLINE DETECTION
+// ══════════════════════════════════════════════════════
+function updateOnlineStatus(){
+  const bar=document.getElementById('offline-bar');
+  if(bar)bar.classList.toggle('show',!navigator.onLine);
+}
+window.addEventListener('online',updateOnlineStatus);
+window.addEventListener('offline',updateOnlineStatus);
+updateOnlineStatus();
+
+// ══════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════
+(function init(){
+  // Auto dark from OS
+  if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){
+    state.darkMode=true;
+  }
+  // Load saved session
+  if(loadFromStorage()&&state.loggedIn){
+    document.getElementById('screen-auth').classList.remove('active');
+    document.getElementById('screen-main').classList.add('active');
+    applyDarkMode();
+    renderAll();
+    updateProfileCard();
+    return;
+  }
+  applyDarkMode();
+})();
+</script>
+</body>
+</html>
